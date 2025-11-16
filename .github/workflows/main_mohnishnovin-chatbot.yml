@@ -2,7 +2,7 @@ name: Deploy static site to Azure Web App - mohnishnovin-chatbot
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
@@ -13,11 +13,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # 1️⃣ LOGIN TO AZURE (REQUIRED)
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # 2️⃣ DEPLOY STATIC FILES TO APP SERVICE
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v2
         with:
-          app-name: 'mohnishnovin-chatbot'
-          slot-name: 'production'
-          # 👉 VERY IMPORTANT: keep your existing secret name here
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_XXXXXXXX }}
-          package: '.'
+          app-name: mohnishnovin-chatbot
+          slot-name: production
+          package: .
